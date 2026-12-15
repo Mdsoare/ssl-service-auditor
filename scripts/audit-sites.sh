@@ -62,7 +62,7 @@ checar_ssl() {
     
     # Extrai a data de expiração
     local expiracao
-    expiracao=$(echo "$cert_output" | openssl x509 -noout -enddate 2>/dev/null | sed 's/notAfter=//' || true)
+    expiracao=$(openssl x509 -noout -enddate 2>/dev/null <<< "$cert_output" | sed 's/notAfter=//' || true)
     
     if [ -z "$expiracao" ]; then
         escrever_log "       -> ERRO: Falha ao obter ou validar o certificado SSL."
@@ -73,7 +73,7 @@ checar_ssl() {
         local verify_code
         verify_code=$(echo "$cert_output" | grep -E "Verify return code:" | head -n1 || true)
         
-        if echo "$verify_code" | grep -q "0 (ok)"; then
+        if grep -q "0 (ok)" <<< "$verify_code"; then
             escrever_log "       -> Cadeia SSL: Confiável (Validada com sucesso)"
         else
             escrever_log "       -> ALERTA DE SEGURANÇA: O certificado não é confiável (Autoassinado, Erro de Cadeia ou Nome Incompatível)."
